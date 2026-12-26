@@ -11,5 +11,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="..\..\assets\lobby-purple.webp" Link="assets\lobby-purple.webp" />
+    <Resource Include="..\..\assets\PurpleTextures.xaml" Link="assets\PurpleTextures.xaml" />
   </ItemGroup>
 </Project>
