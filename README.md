@@ -1,39 +1,40 @@
 # PULT Launcher
 
-A Windows-first Minecraft launcher project built with Python and PySide6.
+Windows desktop Minecraft launcher built with **C# / WPF (.NET 8)**. The application no longer uses Python.
 
 ## Current status
+- Native Windows desktop UI: Home, Versions and Settings.
+- Loads the official Minecraft release manifest from Mojang.
+- Saves selected version and RAM preference in `%APPDATA%/PULTlauncher/settings.json`.
+- Microsoft authentication is not implemented yet.
+- Game installation and launching remain disabled until the official Microsoft authentication flow is implemented. No account bypass is used.
 
-This is the first UI foundation:
-- Dark PULT desktop interface with Home, Versions and Settings pages.
-- Fetches the official Minecraft release list from Mojang's version manifest.
-- Saves selected version and RAM preference locally.
-- No account authentication is implemented yet.
-- Game installation and launching are intentionally not enabled until the official Microsoft authentication flow is added. The launcher will not bypass Minecraft account authentication.
+## Download the EXE
+GitHub Actions builds a self-contained Windows x64 single-file executable when app files change.
 
-## Run on Windows 10/11
+1. Open the repository's **Actions** tab.
+2. Open the latest **Build Windows EXE** run.
+3. In **Artifacts**, download `PULTlauncher-windows-x64`.
+4. Extract the ZIP and run `PULTlauncher.exe`.
 
-1. Install Python 3.11 or newer.
-2. Open this folder in Terminal.
-3. Create and activate a virtual environment:
+.NET does not need to be installed separately. Build artifacts are retained for 30 days.
 
-```powershell
-py -3 -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-4. Install dependencies:
+## Build locally (optional)
+Install the .NET 8 SDK and run:
 
 ```powershell
-python -m pip install -r requirements.txt
+dotnet publish src/PULTlauncher/PULTlauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 ```
 
-5. Start PULT Launcher:
+## Roadmap
+- [x] C# / WPF desktop foundation
+- [x] Official release version catalog
+- [x] Local RAM and version settings
+- [x] Automated Windows x64 EXE build
+- [ ] Isolated game instances and asset download
+- [ ] Java detection / management
+- [ ] Vanilla, Fabric, Forge, NeoForge and Quilt installers
+- [ ] Official Microsoft / Xbox / Minecraft authentication
+- [ ] Game launch, logs and JVM arguments
 
-```powershell
-python main.py
-```
-
-## Project direction
-
-Planned: isolated game instances, Vanilla/Fabric/Forge/NeoForge profile management, Java detection, JVM/RAM settings, logs, and Microsoft OAuth using the official account flow.
+Only official game files and authentication flows will be used.
