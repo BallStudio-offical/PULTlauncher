@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace PULTlauncher;
 
@@ -84,32 +85,95 @@ public partial class MainWindow : Window
     {
         var root = new StackPanel();
         root.Children.Add(new TextBlock { Text = title, FontSize = 26, FontWeight = FontWeights.Bold, Margin = new Thickness(0,0,0,6) });
-        root.Children.Add(new TextBlock { Text = subtitle, Foreground = (Brush)FindResource("TextMuted"), Margin = new Thickness(0,0,0,22) });
+        root.Children.Add(new TextBlock { Text = subtitle, Foreground = (Brush)FindResource("TextMuted"), Margin = new Thickness(0,0,0,18) });
         return root;
     }
 
     private Border MakePanel(UIElement child) => new()
     {
         Background = (Brush)FindResource("Panel"),
-        BorderBrush = new SolidColorBrush(Color.FromRgb(38,52,76)),
-        BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
-        Padding = new Thickness(24), Child = child, Margin = new Thickness(0,0,0,16)
+        BorderBrush = new SolidColorBrush(Color.FromRgb(91,59,126)),
+        BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(10),
+        Padding = new Thickness(18), Child = child, Margin = new Thickness(0,0,0,14)
     };
+
+    private ImageSource? LoadLobbyCharacter()
+    {
+        try
+        {
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.UriSource = new Uri("pack://application:,,,/assets/lobby-purple.webp", UriKind.Absolute);
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            var crop = new CroppedBitmap(bitmap, new Int32Rect(270, 160, 700, 610));
+            crop.Freeze();
+            return crop;
+        }
+        catch { return null; }
+    }
 
     private void ShowHome()
     {
-        var root = PageShell("Главная", "Всё необходимое для управления Minecraft — в одном месте.");
-        var content = new StackPanel();
-        content.Children.Add(new TextBlock { Text = "Твой Minecraft.\nТвои правила.", FontSize = 36, FontWeight = FontWeights.ExtraBold, Margin = new Thickness(0,0,0,12) });
-        content.Children.Add(new TextBlock { Text = "Выбирай версии и настраивай игровые профили.", Foreground = (Brush)FindResource("TextMuted"), Margin = new Thickness(0,0,0,22) });
-        content.Children.Add(new TextBlock { Text = "Версия Minecraft" });
-        var combo = new ComboBox { ItemsSource = _versions, SelectedItem = _selectedVersion };
+        var root = PageShell("Главная", "Добро пожаловать в PULT Launcher.");
+        var hero = new Grid { Height = 350, ClipToBounds = true };
+        hero.Children.Add(new Border
+        {
+            CornerRadius = new CornerRadius(12),
+            Background = new LinearGradientBrush(Color.FromRgb(117, 65, 190), Color.FromRgb(44, 27, 83), 35),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(123, 80, 171)),
+            BorderThickness = new Thickness(2)
+        });
+        var character = new Image
+        {
+            Source = LoadLobbyCharacter(),
+            Width = 430,
+            Height = 350,
+            Stretch = System.Windows.Media.Stretch.Uniform,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 12, 0),
+            IsHitTestVisible = false
+        };
+        hero.Children.Add(character);
+        var heroText = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(26, 0, 0, 0), MaxWidth = 390 };
+        heroText.Children.Add(new TextBlock { Text = "ТВОЙ МИР", FontSize = 13, FontWeight = FontWeights.Bold, Foreground = Brushes.White, Margin = new Thickness(0,0,0,8) });
+        heroText.Children.Add(new TextBlock { Text = "Играй по\nсвоим правилам", FontSize = 34, FontWeight = FontWeights.ExtraBold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap });
+        heroText.Children.Add(new TextBlock { Text = "Выбирай версию Minecraft и готовься к приключениям.", FontSize = 13, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,12,0,0) });
+        hero.Children.Add(heroText);
+        root.Children.Add(hero);
+
+        var lower = new Grid { Margin = new Thickness(0, 14, 0, 0) };
+        lower.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        lower.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
+        var versionContent = new StackPanel();
+        versionContent.Children.Add(new TextBlock { Text = "СЕГОДНЯ ИГРАЕМ", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("TextMuted") });
+        versionContent.Children.Add(new TextBlock { Text = "Выбери версию Minecraft", FontSize = 20, FontWeight = FontWeights.Bold, Margin = new Thickness(0,4,0,4) });
+        var combo = new ComboBox { ItemsSource = _versions, SelectedItem = _selectedVersion, HorizontalAlignment = HorizontalAlignment.Stretch };
         combo.SelectionChanged += (_, _) => { if (combo.SelectedItem is string s) { _selectedVersion = s; SaveSettings(); } };
-        content.Children.Add(combo);
-        var play = new Button { Content = "УСТАНОВИТЬ / ЗАПУСТИТЬ", Background = (Brush)FindResource("Accent"), FontWeight = FontWeights.Bold, Padding = new Thickness(22,14,22,14), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0,18,0,0) };
+        versionContent.Children.Add(combo);
+        var versionPanel = MakePanel(versionContent);
+        versionPanel.Margin = new Thickness(0,0,10,0);
+        Grid.SetColumn(versionPanel, 0);
+        lower.Children.Add(versionPanel);
+
+        var play = new Button
+        {
+            Content = "▶  ИГРАТЬ",
+            Background = (Brush)FindResource("Accent"),
+            BorderBrush = (Brush)FindResource("AccentBright"),
+            Foreground = Brushes.Black,
+            FontSize = 22,
+            FontWeight = FontWeights.ExtraBold,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            Margin = new Thickness(0,0,0,14)
+        };
         play.Click += (_, _) => MessageBox.Show("Установка и запуск будут добавлены следующим этапом. Для запуска потребуется официальный вход Microsoft.", "PULT Launcher");
-        content.Children.Add(play);
-        root.Children.Add(MakePanel(content));
+        Grid.SetColumn(play, 1);
+        lower.Children.Add(play);
+        root.Children.Add(lower);
         PageFrame.Content = new Page { Content = root };
     }
 
