@@ -1,19 +1,39 @@
-<Window x:Class="PULTlauncher.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="PULT Launcher" Height="720" Width="1120" MinHeight="600" MinWidth="900" Background="{StaticResource Bg}" Foreground="{StaticResource TextMain}">
-  <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-    <Border Grid.Column="0" Background="#101522" Padding="20"><DockPanel>
-      <StackPanel DockPanel.Dock="Top">
-        <TextBlock Text="PULT" FontSize="30" FontWeight="ExtraBold" Foreground="White"/>
-        <TextBlock Text="MINECRAFT LAUNCHER" Foreground="{StaticResource TextMuted}" FontSize="11"/>
-        <Rectangle Height="28" Opacity="0"/>
-        <Button Content="⌂   Главная" Click="Home_Click"/>
-        <Button Content="▦   Версии" Click="Versions_Click"/>
-        <Button Content="⚙   Настройки" Click="Settings_Click"/>
-      </StackPanel>
-      <TextBlock DockPanel.Dock="Bottom" Text="PULT Launcher • Preview" Foreground="{StaticResource TextMuted}" FontSize="11" Margin="0,12"/>
-    </DockPanel></Border>
-    <Grid Grid.Column="1" Margin="38"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-      <Frame x:Name="PageFrame" NavigationUIVisibility="Hidden" Background="Transparent"/>
-      <TextBlock x:Name="StatusText" Grid.Row="1" Foreground="{StaticResource TextMuted}" Margin="0,12,0,0" Text="Загрузка каталога Minecraft…"/>
+<Window x:Class="PULTlauncher.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="PULT Launcher" Height="820" Width="1360" MinHeight="680" MinWidth="1000" WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}" Foreground="{StaticResource TextMain}">
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="218"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Grid.Column="0" Background="#191127" BorderBrush="#4C2B70" BorderThickness="0,0,2,0" Padding="18">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top">
+          <TextBlock Text="PULT" FontSize="32" FontWeight="ExtraBold" Foreground="White"/>
+          <TextBlock Text="MINECRAFT LAUNCHER" Foreground="#C0AEDB" FontSize="10" FontWeight="Bold" Margin="2,0,0,24"/>
+          <Button Content="⌂   Главная" Click="Home_Click" HorizontalContentAlignment="Left"/>
+          <Button Content="▦   Версии" Click="Versions_Click" HorizontalContentAlignment="Left"/>
+          <Button Content="⚙   Настройки" Click="Settings_Click" HorizontalContentAlignment="Left"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+          <Border Background="#261A39" BorderBrush="#5A397D" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+            <StackPanel>
+              <TextBlock Text="PULT LAUNCHER" FontSize="10" FontWeight="Bold" Foreground="#C08BFF"/>
+              <TextBlock Text="Purple Edition" FontSize="12" Foreground="White"/>
+            </StackPanel>
+          </Border>
+          <TextBlock Text="Preview build • 2026" Foreground="#A995C5" FontSize="10"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Column="1" Margin="26,18,26,16">
+      <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid Grid.Row="0">
+        <TextBlock Text="MINECRAFT • ЛАУНЧЕР" Foreground="#C0AEDB" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Border Background="#211832" BorderBrush="#67458E" BorderThickness="2" CornerRadius="8" Padding="14,8">
+            <TextBlock Text="●  Локальный профиль" Foreground="White" FontWeight="SemiBold"/>
+          </Border>
+          <Button Content="⚙" Width="42" Margin="8,0,0,0" Click="Settings_Click"/>
+        </StackPanel>
+      </Grid>
+      <Frame x:Name="PageFrame" Grid.Row="1" NavigationUIVisibility="Hidden" Background="Transparent"/>
+      <TextBlock x:Name="StatusText" Grid.Row="2" Foreground="#B6A1D4" Margin="0,8,0,0" FontSize="11" Text="Загрузка каталога Minecraft…"/>
     </Grid>
   </Grid>
 </Window>
