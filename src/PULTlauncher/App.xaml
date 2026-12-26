@@ -1,5 +1,9 @@
 <Application x:Class="PULTlauncher.App" StartupUri="MainWindow.xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="assets/PurpleTextures.xaml" />
+      </ResourceDictionary.MergedDictionaries>
     <SolidColorBrush x:Key="Bg" Color="#241344"/>
     <SolidColorBrush x:Key="Panel" Color="#19132A"/>
     <SolidColorBrush x:Key="Accent" Color="#A66BFF"/>
@@ -22,5 +26,6 @@
       <Setter Property="MinWidth" Value="180"/>
       <Setter Property="Foreground" Value="#241344"/>
     </Style>
+    </ResourceDictionary>
   </Application.Resources>
 </Application>
