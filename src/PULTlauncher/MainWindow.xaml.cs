@@ -212,7 +212,7 @@ public partial class MainWindow : Window
         catch { return (Brush)FindResource("DefaultSkinAtlas"); }
     }
 
-    private void BuildPlayer(Model3DGroup model,ImageBrush skin)
+    private void BuildPlayer(Model3DGroup model,Brush skin)
     {
         AddSkinBox(model,skin,0,1.52,0,.82,.82,.82,new[]{(8,8,8,8),(24,8,8,8),(0,8,8,8),(16,8,8,8),(8,0,8,8),(16,0,8,8)});
         AddSkinBox(model,skin,0,.48,0,.82,1.22,.42,new[]{(20,20,8,12),(32,20,8,12),(16,20,4,12),(28,20,4,12),(20,16,8,4),(28,16,8,4)});
@@ -222,7 +222,7 @@ public partial class MainWindow : Window
         AddSkinBox(model,skin,.21,-.78,0,.4,1.28,.42,new[]{(4,20,4,12),(12,20,4,12),(0,20,4,12),(8,20,4,12),(4,16,4,4),(8,16,4,4)});
     }
 
-    private void AddSkinBox(Model3DGroup model,ImageBrush brush,double cx,double cy,double cz,double w,double h,double d,(int x,int y,int rw,int rh)[] uv)
+    private void AddSkinBox(Model3DGroup model,Brush brush,double cx,double cy,double cz,double w,double h,double d,(int x,int y,int rw,int rh)[] uv)
     {
         double x=w/2,y=h/2,z=d/2;
         Point3D[][] faces={
