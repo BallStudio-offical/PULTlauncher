@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
+using System.Windows.Shapes;
 using Microsoft.Win32;
 
 namespace PULTlauncher;
@@ -99,7 +100,7 @@ public partial class MainWindow : Window
 
     private Border MakePanel(UIElement child) => new()
     {
-        Background = (Brush)FindResource("Panel"),
+        Background = (Brush)FindResource("PurplePanelTexture"),
         BorderBrush = new SolidColorBrush(Color.FromRgb(91,59,126)),
         BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(10),
         Padding = new Thickness(18), Child = child, Margin = new Thickness(0,0,0,14)
@@ -134,6 +135,7 @@ public partial class MainWindow : Window
             Background = new LinearGradientBrush(new GradientStopCollection {
                 new GradientStop(Color.FromRgb(123,63,193),0), new GradientStop(Color.FromRgb(69,43,123),0.5),
                 new GradientStop(Color.FromRgb(24,20,43),1)}, 35), ClipToBounds = true };
+        hero.Background = (Brush)FindResource("PurpleHeroTexture");
         var heroGrid = new Grid();
         var particles = new Canvas { IsHitTestVisible = false };
         for (int i=0;i<42;i++)
@@ -151,7 +153,7 @@ public partial class MainWindow : Window
 
         var right = new StackPanel();
         var avatar = new Border { CornerRadius=new CornerRadius(18), Padding=new Thickness(14), BorderThickness=new Thickness(1.5),
-            BorderBrush=new SolidColorBrush(Color.FromRgb(149,100,202)), Background=new LinearGradientBrush(Color.FromRgb(48,32,76),Color.FromRgb(23,18,40),90) };
+            BorderBrush=new SolidColorBrush(Color.FromRgb(149,100,202)), Background=(Brush)FindResource("PurplePanelTexture") };
         var avatarStack = new StackPanel();
         var header = new DockPanel { Margin=new Thickness(0,0,0,8) };
         header.Children.Add(new TextBlock { Text="3D-ПЕРСОНАЖ", Foreground=Brushes.White, FontWeight=FontWeights.Bold, FontSize=14, VerticalAlignment=VerticalAlignment.Center });
@@ -159,7 +161,7 @@ public partial class MainWindow : Window
             Background=new SolidColorBrush(Color.FromRgb(139,83,207)), Foreground=Brushes.White };
         upload.Click += (_,_) => ChooseSkin();
         DockPanel.SetDock(upload,Dock.Right); header.Children.Add(upload); avatarStack.Children.Add(header);
-        var viewBack = new Grid { Height=330, Background=new LinearGradientBrush(Color.FromRgb(55,38,86),Color.FromRgb(23,20,43),90), ClipToBounds=true };
+        var viewBack = new Grid { Height=330, Background=(Brush)FindResource("PurpleStageTexture"), ClipToBounds=true };
         var viewport = CreateSkinViewport(); viewBack.Children.Add(viewport); avatarStack.Children.Add(viewBack);
         avatarStack.Children.Add(new TextBlock { Text="Зажми левую кнопку мыши и двигай для вращения", Foreground=new SolidColorBrush(Color.FromRgb(198,180,222)), FontSize=10, HorizontalAlignment=HorizontalAlignment.Center, Margin=new Thickness(0,7,0,0) });
         avatar.Child=avatarStack; right.Children.Add(avatar);
@@ -199,26 +201,15 @@ public partial class MainWindow : Window
         return view;
     }
 
-    private BitmapSource DefaultSkin()
+    private Brush MakeSkinBrush(string path)
     {
-        var d=new DrawingVisual();
-        using(var dc=d.RenderOpen())
+        if (!File.Exists(path)) return (Brush)FindResource("DefaultSkinAtlas");
+        try
         {
-            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(224,174,132)),null,new Rect(0,0,64,64));
-            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(69,115,157)),null,new Rect(0,20,64,44));
-            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(82,49,35)),null,new Rect(8,8,8,2));
-            dc.DrawRectangle(Brushes.White,null,new Rect(9,10,2,2));dc.DrawRectangle(Brushes.White,null,new Rect(13,10,2,2));
-            dc.DrawRectangle(Brushes.Black,null,new Rect(10,10,1,1));dc.DrawRectangle(Brushes.Black,null,new Rect(14,10,1,1));
+            var b=new BitmapImage(); b.BeginInit(); b.UriSource=new Uri(path); b.CacheOption=BitmapCacheOption.OnLoad; b.EndInit();
+            var brush=new ImageBrush(b) { Stretch=Stretch.Fill }; brush.Freeze(); return brush;
         }
-        var bmp=new RenderTargetBitmap(64,64,96,96,PixelFormats.Pbgra32);bmp.Render(d);bmp.Freeze();return bmp;
-    }
-
-    private ImageBrush MakeSkinBrush(string path)
-    {
-        BitmapSource bitmap=DefaultSkin();
-        try { if(File.Exists(path)){var b=new BitmapImage();b.BeginInit();b.UriSource=new Uri(path);b.CacheOption=BitmapCacheOption.OnLoad;b.EndInit();bitmap=b;} }
-        catch {}
-        var brush=new ImageBrush(bitmap){Stretch=Stretch.Fill};brush.Freeze();return brush;
+        catch { return (Brush)FindResource("DefaultSkinAtlas"); }
     }
 
     private void BuildPlayer(Model3DGroup model,ImageBrush skin)
