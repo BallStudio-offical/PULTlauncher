@@ -7,6 +7,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>PULTlauncher</AssemblyName>
     <RootNamespace>PULTlauncher</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\lobby-purple.webp" Link="assets\lobby-purple.webp" />
+  </ItemGroup>
 </Project>
