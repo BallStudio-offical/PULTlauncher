@@ -106,105 +106,155 @@ public partial class MainWindow : Window
         Padding = new Thickness(18), Child = child, Margin = new Thickness(0,0,0,14)
     };
 
-    private ImageSource? LoadLobbyCharacter()
-    {
-        try
-        {
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.UriSource = new Uri("pack://application:,,,/assets/lobby-purple.webp", UriKind.Absolute);
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.EndInit();
-            bitmap.Freeze();
-            var crop = new CroppedBitmap(bitmap, new Int32Rect(270, 160, 700, 610));
-            crop.Freeze();
-            return crop;
-        }
-        catch { return null; }
-    }
-
-    private ImageSource? LoadLobbyCrop(Int32Rect rect)
-    {
-        try
-        {
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.UriSource = new Uri("pack://application:,,,/assets/lobby-purple.webp", UriKind.Absolute);
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.EndInit();
-            var crop = new CroppedBitmap(bitmap, rect);
-            crop.Freeze();
-            return crop;
-        }
-        catch { return null; }
-    }
-
     private void ShowHome()
     {
-        var root = new Grid { Background = new SolidColorBrush(Color.FromRgb(55, 27, 119)) };
+        // Lobby is rebuilt from native WPF shapes; no screenshot crops or stretched bitmap fragments.
+        var root = new Grid { Background = new SolidColorBrush(Color.FromRgb(55, 27, 119)), ClipToBounds = true };
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(148) });
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(132) });
+
         var content = new Grid { Margin = new Thickness(18, 18, 18, 8) };
-        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(190) });
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(194) });
         content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(350) });
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(360) });
+
         var left = new StackPanel { VerticalAlignment = VerticalAlignment.Top };
-        left.Children.Add(CreateLobbyTile("МАГАЗИН", "Бонус ждёт", "◆", Color.FromRgb(204,44,66), Color.FromRgb(246,91,111)));
-        left.Children.Add(CreateLobbyTile("МОЙ СКИН", "Загрузи свой", "▣", Color.FromRgb(22,111,178), Color.FromRgb(72,163,221)));
-        left.Children.Add(CreateLobbyTile("ИГРАТЬ С ДРУЗЬЯМИ", "Сетевая игра", "♟", Color.FromRgb(40,35,83), Color.FromRgb(112,82,171)));
-        Grid.SetColumn(left,0); content.Children.Add(left);
+        left.Children.Add(CreateLobbyTile("МАГАЗИН", "Бонус ждёт", Color.FromRgb(190, 38, 58), Color.FromRgb(245, 89, 105), 0));
+        left.Children.Add(CreateLobbyTile("МОЙ СКИН", "Загрузи свой", Color.FromRgb(20, 104, 170), Color.FromRgb(77, 165, 221), 1));
+        left.Children.Add(CreateLobbyTile("ИГРАТЬ С ДРУЗЬЯМИ", "Сетевая игра", Color.FromRgb(43, 35, 83), Color.FromRgb(116, 83, 171), 2));
+        Grid.SetColumn(left, 0);
+        content.Children.Add(left);
+
         var center = new Grid { ClipToBounds = true };
-        center.Children.Add(new Border { Width=560, Height=560, CornerRadius=new CornerRadius(280), HorizontalAlignment=HorizontalAlignment.Center, VerticalAlignment=VerticalAlignment.Center,
-            Background=new RadialGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(150,203,160,255),0), new GradientStop(Color.FromArgb(65,157,105,242),.58), new GradientStop(Color.FromArgb(0,100,50,180),1) }) });
-        var viewport=CreateSkinViewport(); center.Children.Add(viewport);
-        Grid.SetColumn(center,1); content.Children.Add(center);
-        var right = new Grid { VerticalAlignment=VerticalAlignment.Center, Margin=new Thickness(12,0,0,0) };
-        var promo = new Border { Background=new SolidColorBrush(Color.FromRgb(17,26,34)), BorderBrush=new SolidColorBrush(Color.FromRgb(6,12,20)), BorderThickness=new Thickness(5), Padding=new Thickness(9), CornerRadius=new CornerRadius(2), Effect=new System.Windows.Media.Effects.DropShadowEffect { BlurRadius=9, ShadowDepth=5, Opacity=.55 } };
-        var promoGrid=new Grid(); promoGrid.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(112) }); promoGrid.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
-        var promoArt=new Border { Background=new LinearGradientBrush(Color.FromRgb(171,126,54),Color.FromRgb(47,76,53),45), Margin=new Thickness(0,0,10,0) };
-        promoArt.Child = new Image { Source = LoadLobbyCrop(new Int32Rect(1375, 490, 155, 145)), Stretch = Stretch.UniformToFill };
-        Grid.SetColumn(promoArt,0); promoGrid.Children.Add(promoArt);
-        var promoText=new StackPanel { VerticalAlignment=VerticalAlignment.Center };
-        promoText.Children.Add(new TextBlock { Text="ПОПРОБУЙ СЕГОДНЯ", Foreground=new SolidColorBrush(Color.FromRgb(255,215,72)), FontSize=11, FontWeight=FontWeights.Black });
-        promoText.Children.Add(new TextBlock { Text="PULT Adventure", Foreground=Brushes.White, FontSize=19, FontWeight=FontWeights.Bold, Margin=new Thickness(0,2,0,1) });
-        promoText.Children.Add(new TextBlock { Text="Свежая сборка • Java Edition", Foreground=new SolidColorBrush(Color.FromRgb(182,191,197)), FontSize=10 });
-        var promoButton=new Button { Content="Подробнее  ›", HorizontalAlignment=HorizontalAlignment.Left, Margin=new Thickness(0,8,0,0), Padding=new Thickness(12,5,12,5), Background=new SolidColorBrush(Color.FromRgb(151,94,242)), Foreground=Brushes.Black, FontWeight=FontWeights.Bold, BorderThickness=new Thickness(0) };
-        promoText.Children.Add(promoButton); Grid.SetColumn(promoText,1); promoGrid.Children.Add(promoText); promo.Child=promoGrid; right.Children.Add(promo);
-        Grid.SetColumn(right,2); content.Children.Add(right);
+        center.Children.Add(new Border
+        {
+            Width = 650, Height = 650, CornerRadius = new CornerRadius(325),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            Background = new RadialGradientBrush(new GradientStopCollection {
+                new GradientStop(Color.FromArgb(155, 206, 166, 255), 0),
+                new GradientStop(Color.FromArgb(78, 159, 107, 244), .52),
+                new GradientStop(Color.FromArgb(0, 87, 43, 160), 1) })
+        });
+        center.Children.Add(CreateSkinViewport());
+        Grid.SetColumn(center, 1);
+        content.Children.Add(center);
+
+        var promo = new Border {
+            Width = 350, Height = 132, VerticalAlignment = VerticalAlignment.Center,
+            Background = new SolidColorBrush(Color.FromRgb(15, 25, 32)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(5, 12, 19)),
+            BorderThickness = new Thickness(5), Padding = new Thickness(8),
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 8, ShadowDepth = 4, Opacity = .5 }
+        };
+        var promoGrid = new Grid();
+        promoGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(106) });
+        promoGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var promoArt = new Border { Background = new LinearGradientBrush(Color.FromRgb(190, 154, 77), Color.FromRgb(46, 75, 49), 45), Margin = new Thickness(0,0,9,0) };
+        promoArt.Child = CreateMiniBlockScene();
+        Grid.SetColumn(promoArt, 0);
+        promoGrid.Children.Add(promoArt);
+        var promoText = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        promoText.Children.Add(new TextBlock { Text = "ПОПРОБУЙ СЕГОДНЯ", Foreground = new SolidColorBrush(Color.FromRgb(255, 215, 72)), FontSize = 10, FontWeight = FontWeights.Black });
+        promoText.Children.Add(new TextBlock { Text = "Arcana 1.4.3", Foreground = Brushes.White, FontSize = 18, FontWeight = FontWeights.Bold, Margin = new Thickness(0,2,0,1) });
+        promoText.Children.Add(new TextBlock { Text = "fabric • 1.20.1 • ★ 4 920", Foreground = new SolidColorBrush(Color.FromRgb(184, 194, 200)), FontSize = 9 });
+        var promoButton = new Button { Content = "Попробовать  ›", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0,7,0,0), Padding = new Thickness(11,4,11,4), Background = new SolidColorBrush(Color.FromRgb(151,94,242)), Foreground = Brushes.Black, FontWeight = FontWeights.Bold, BorderThickness = new Thickness(0), FontSize = 10 };
+        promoText.Children.Add(promoButton);
+        Grid.SetColumn(promoText, 1);
+        promoGrid.Children.Add(promoText);
+        promo.Child = promoGrid;
+        Grid.SetColumn(promo, 2);
+        content.Children.Add(promo);
+
         root.Children.Add(content);
-        var bottomHost=new Grid { HorizontalAlignment=HorizontalAlignment.Center, VerticalAlignment=VerticalAlignment.Center, Width=900, Margin=new Thickness(0,0,0,8) };
-        bottomHost.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(160) }); bottomHost.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1.35,GridUnitType.Star) }); bottomHost.ColumnDefinitions.Add(new ColumnDefinition { Width=new GridLength(1,GridUnitType.Star) });
-        var iconTile=new Border { Background=new SolidColorBrush(Color.FromRgb(22,57,34)), BorderBrush=new SolidColorBrush(Color.FromRgb(10,25,53)), BorderThickness=new Thickness(5), Padding=new Thickness(12) };
-        iconTile.Child = new Image { Source = LoadLobbyCrop(new Int32Rect(380, 955, 155, 155)), Stretch = Stretch.UniformToFill };
-        Grid.SetColumn(iconTile,0); bottomHost.Children.Add(iconTile);
-        var mode=new Border { Background=new SolidColorBrush(Color.FromRgb(32,83,151)), BorderBrush=new SolidColorBrush(Color.FromRgb(12,38,89)), BorderThickness=new Thickness(5), Padding=new Thickness(16,12,12,12) };
-        var modeStack=new StackPanel { VerticalAlignment=VerticalAlignment.Center };
-        modeStack.Children.Add(new TextBlock { Text="СЕГОДНЯ ИГРАЕМ", Foreground=new SolidColorBrush(Color.FromRgb(194,215,245)), FontSize=11, FontWeight=FontWeights.Bold });
-        modeStack.Children.Add(new TextBlock { Text="Выживание", Foreground=Brushes.White, FontSize=25, FontWeight=FontWeights.Black });
-        modeStack.Children.Add(new TextBlock { Text="Java • "+ifSelectedVersion(), Foreground=new SolidColorBrush(Color.FromRgb(205,222,243)), FontSize=11 });
-        mode.Child=modeStack; Grid.SetColumn(mode,1); bottomHost.Children.Add(mode);
-        var play=new Button { Content="▶  Играть", Background=new LinearGradientBrush(Color.FromRgb(174,123,255),Color.FromRgb(135,80,229),45), Foreground=new SolidColorBrush(Color.FromRgb(26,15,54)), BorderBrush=new SolidColorBrush(Color.FromRgb(77,43,139)), BorderThickness=new Thickness(5), FontSize=29, FontWeight=FontWeights.Black, Margin=new Thickness(5,0,0,0) };
+        var bottomHost = new Grid { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Width = 900, Margin = new Thickness(0,0,0,7) };
+        bottomHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(160) });
+        bottomHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.35, GridUnitType.Star) });
+        bottomHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+        var block = new Border { Background = new SolidColorBrush(Color.FromRgb(21, 57, 34)), BorderBrush = new SolidColorBrush(Color.FromRgb(8, 31, 75)), BorderThickness = new Thickness(5), Padding = new Thickness(10) };
+        block.Child = CreateGrassBlock();
+        Grid.SetColumn(block, 0);
+        bottomHost.Children.Add(block);
+
+        var mode = new Border { Background = new SolidColorBrush(Color.FromRgb(32,83,151)), BorderBrush = new SolidColorBrush(Color.FromRgb(12,38,89)), BorderThickness = new Thickness(5), Padding = new Thickness(16,10,12,10) };
+        var modeStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        modeStack.Children.Add(new TextBlock { Text = "СЕГОДНЯ ИГРАЕМ", Foreground = new SolidColorBrush(Color.FromRgb(194,215,245)), FontSize = 10, FontWeight = FontWeights.Bold });
+        modeStack.Children.Add(new TextBlock { Text = "Выживание", Foreground = Brushes.White, FontSize = 24, FontWeight = FontWeights.Black });
+        modeStack.Children.Add(new TextBlock { Text = "Java • " + ifSelectedVersion(), Foreground = new SolidColorBrush(Color.FromRgb(205,222,243)), FontSize = 10 });
+        mode.Child = modeStack;
+        Grid.SetColumn(mode, 1);
+        bottomHost.Children.Add(mode);
+
+        var play = new Button { Content = "▶  Играть", Background = new LinearGradientBrush(Color.FromRgb(174,123,255),Color.FromRgb(135,80,229),45), Foreground = new SolidColorBrush(Color.FromRgb(26,15,54)), BorderBrush = new SolidColorBrush(Color.FromRgb(77,43,139)), BorderThickness = new Thickness(5), FontSize = 28, FontWeight = FontWeights.Black, Margin = new Thickness(5,0,0,0) };
         play.Click += (_,_) => MessageBox.Show("Установка и запуск Minecraft будут добавлены отдельным этапом. Для официального запуска потребуется вход Microsoft.", "PULT Launcher");
-        Grid.SetColumn(play,2); bottomHost.Children.Add(play); Grid.SetRow(bottomHost,1); root.Children.Add(bottomHost);
-        PageFrame.Content=new Page { Content=root };
+        Grid.SetColumn(play, 2);
+        bottomHost.Children.Add(play);
+        Grid.SetRow(bottomHost, 1);
+        root.Children.Add(bottomHost);
+
+        PageFrame.Content = new Page { Content = root };
         if (File.Exists(_skinPath)) ApplySkin(_skinPath);
     }
+
     private string ifSelectedVersion() => string.IsNullOrWhiteSpace(_selectedVersion) ? "последняя версия" : _selectedVersion;
-    private Border CreateLobbyTile(string title,string subtitle,string symbol,Color dark,Color light)
+
+    private Border CreateLobbyTile(string title, string subtitle, Color dark, Color light, int kind)
     {
-        var tile=new Border { Height=126, Margin=new Thickness(0,0,0,16), BorderBrush=new SolidColorBrush(Color.FromRgb(25,18,46)), BorderThickness=new Thickness(4), Background=new LinearGradientBrush(dark,light,25), Effect=new System.Windows.Media.Effects.DropShadowEffect { BlurRadius=5, ShadowDepth=4, Opacity=.5 } };
-        var panel=new Grid(); panel.RowDefinitions.Add(new RowDefinition { Height=new GridLength(1,GridUnitType.Star) }); panel.RowDefinitions.Add(new RowDefinition { Height=new GridLength(43) });
-        var art=new Border { Background=new LinearGradientBrush(light,dark,90), ClipToBounds=true };
-        var crop = title.StartsWith("МАГАЗИН") ? new Int32Rect(18, 78, 220, 150) :
-                   title.StartsWith("МОЙ СКИН") ? new Int32Rect(18, 245, 220, 150) :
-                   new Int32Rect(18, 415, 220, 150);
-        art.Child = new Image { Source = LoadLobbyCrop(crop), Stretch = Stretch.UniformToFill };
+        var tile = new Border { Height = 142, Margin = new Thickness(0,0,0,15), BorderBrush = new SolidColorBrush(Color.FromRgb(22,16,42)), BorderThickness = new Thickness(4), Background = new SolidColorBrush(dark), Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 5, ShadowDepth = 4, Opacity = .45 } };
+        var panel = new Grid();
+        panel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        panel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(43) });
+        var art = new Border { Background = new LinearGradientBrush(light, dark, 90), ClipToBounds = true, Padding = new Thickness(5) };
+        art.Child = CreateTileCharacter(kind);
         panel.Children.Add(art);
-        var label=new Border { Background=new SolidColorBrush(Color.FromArgb(235,26,22,39)), Padding=new Thickness(8,4,5,3) };
-        var texts=new StackPanel();
-        texts.Children.Add(new TextBlock { Text=title, FontSize=13, FontWeight=FontWeights.Black, Foreground=Brushes.White, TextTrimming=TextTrimming.CharacterEllipsis });
-        texts.Children.Add(new TextBlock { Text=subtitle, FontSize=10, FontWeight=FontWeights.SemiBold, Foreground=new SolidColorBrush(Color.FromRgb(227,215,244)) });
-        label.Child=texts; Grid.SetRow(label,1); panel.Children.Add(label); tile.Child=panel; return tile;
+        var label = new Border { Background = new SolidColorBrush(Color.FromArgb(242, 25, 21, 39)), Padding = new Thickness(7,3,5,2) };
+        var texts = new StackPanel();
+        texts.Children.Add(new TextBlock { Text = title, FontSize = 11, FontWeight = FontWeights.Black, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis });
+        texts.Children.Add(new TextBlock { Text = subtitle, FontSize = 9, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(227,215,244)) });
+        label.Child = texts;
+        Grid.SetRow(label, 1);
+        panel.Children.Add(label);
+        tile.Child = panel;
+        return tile;
+    }
+
+    private UIElement CreateTileCharacter(int kind)
+    {
+        var grid = new Grid { Width = 110, Height = 76, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var colors = kind == 0 ? new[] { Color.FromRgb(126,75,43), Color.FromRgb(42,105,143), Color.FromRgb(224,175,125) } :
+                     kind == 1 ? new[] { Color.FromRgb(31,50,91), Color.FromRgb(36,116,169), Color.FromRgb(220,177,139) } :
+                                 new[] { Color.FromRgb(70,49,35), Color.FromRgb(44,88,64), Color.FromRgb(231,184,145) };
+        var figure = new Grid { Width = 54, Height = 72, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
+        var head = new Border { Width = 31, Height = 31, Background = new SolidColorBrush(colors[2]), BorderBrush = new SolidColorBrush(Color.FromRgb(39,29,31)), BorderThickness = new Thickness(2), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center };
+        var hair = new Border { Height = 9, Background = new SolidColorBrush(colors[0]), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0,0,0,0) };
+        var body = new Border { Width = 39, Height = 31, Background = new SolidColorBrush(colors[1]), BorderBrush = new SolidColorBrush(Color.FromRgb(39,29,31)), BorderThickness = new Thickness(2), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,23,0,0) };
+        var legs = new Border { Width = 35, Height = 17, Background = new SolidColorBrush(Color.FromRgb(35,34,48)), VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center };
+        figure.Children.Add(legs); figure.Children.Add(body); figure.Children.Add(head); figure.Children.Add(hair);
+        grid.Children.Add(figure);
+        return grid;
+    }
+
+    private UIElement CreateMiniBlockScene()
+    {
+        var grid = new Grid();
+        var cube = new Grid { Width = 58, Height = 58, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var top = new Polygon { Points = new PointCollection { new Point(29,0), new Point(57,14), new Point(29,29), new Point(1,14) }, Fill = new SolidColorBrush(Color.FromRgb(101,164,67)) };
+        var front = new Polygon { Points = new PointCollection { new Point(1,14), new Point(29,29), new Point(29,57), new Point(1,42) }, Fill = new SolidColorBrush(Color.FromRgb(105,75,48)) };
+        var side = new Polygon { Points = new PointCollection { new Point(29,29), new Point(57,14), new Point(57,42), new Point(29,57) }, Fill = new SolidColorBrush(Color.FromRgb(78,55,38)) };
+        cube.Children.Add(front); cube.Children.Add(side); cube.Children.Add(top);
+        grid.Children.Add(cube);
+        return grid;
+    }
+
+    private UIElement CreateGrassBlock()
+    {
+        var grid = new Grid();
+        var cube = new Grid { Width = 105, Height = 94, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        cube.Children.Add(new Polygon { Points = new PointCollection { new Point(52,0), new Point(103,25), new Point(52,50), new Point(1,25) }, Fill = new SolidColorBrush(Color.FromRgb(94,159,61)) });
+        cube.Children.Add(new Polygon { Points = new PointCollection { new Point(1,25), new Point(52,50), new Point(52,92), new Point(1,67) }, Fill = new SolidColorBrush(Color.FromRgb(111,77,47)) });
+        cube.Children.Add(new Polygon { Points = new PointCollection { new Point(52,50), new Point(103,25), new Point(103,67), new Point(52,92) }, Fill = new SolidColorBrush(Color.FromRgb(83,58,39)) });
+        grid.Children.Add(cube);
+        return grid;
     }
 
     private Viewport3D CreateSkinViewport()
