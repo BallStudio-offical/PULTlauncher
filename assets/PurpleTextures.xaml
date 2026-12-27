@@ -20,7 +20,7 @@
     <DrawingBrush.Drawing>
       <DrawingGroup>
         <GeometryDrawing Brush="#302044" Geometry="M0,0 H1 V1 H0 Z"/>
-        <GeometryDrawing Brush="#302AFFFFFF" Geometry="M0,0 H1 V0.012 H0 Z"/>
+        <GeometryDrawing Brush="#2AFFFFFF" Geometry="M0,0 H1 V0.012 H0 Z"/>
         <GeometryDrawing Brush="#18D7B5FF" Geometry="M0,0.985 H1 V1 H0 Z"/>
         <GeometryDrawing Brush="#16FFFFFF" Geometry="M0.04,0.08 L0.96,0.08 L0.96,0.083 L0.04,0.083 Z"/>
         <GeometryDrawing Brush="#14D6B6FF" Geometry="M0.06,0.16 L0.065,0.16 L0.065,0.17 L0.06,0.17 Z"/>
