@@ -192,7 +192,7 @@ public partial class MainWindow : Window
         _skinModel = new Model3DGroup();
         _skinRotation = new AxisAngleRotation3D(new Vector3D(0,1,0),-20);
         _skinModel.Transform = new RotateTransform3D(_skinRotation);
-        BuildPlayer(_skinModel,MakeSkinBrush(_skinPath));
+        BuildPlayer(_skinModel,MakeSkinBitmap(_skinPath));
         scene.Children.Add(_skinModel);
         view.Children.Add(new ModelVisual3D { Content=scene });
         view.MouseLeftButtonDown += (_,e)=>{_rotating=true;_lastDrag=e.GetPosition(view);view.CaptureMouse();};
@@ -201,18 +201,28 @@ public partial class MainWindow : Window
         return view;
     }
 
-    private Brush MakeSkinBrush(string path)
+    private BitmapSource MakeSkinBitmap(string path)
     {
-        if (!File.Exists(path)) return (Brush)FindResource("DefaultSkinAtlas");
-        try
+        if (File.Exists(path))
         {
-            var b=new BitmapImage(); b.BeginInit(); b.UriSource=new Uri(path); b.CacheOption=BitmapCacheOption.OnLoad; b.EndInit();
-            var brush=new ImageBrush(b) { Stretch=Stretch.Fill }; brush.Freeze(); return brush;
+            try
+            {
+                var b = new BitmapImage();
+                b.BeginInit(); b.UriSource = new Uri(path);
+                b.CacheOption = BitmapCacheOption.OnLoad; b.EndInit(); b.Freeze();
+                return b;
+            }
+            catch { }
         }
-        catch { return (Brush)FindResource("DefaultSkinAtlas"); }
+        var target = new RenderTargetBitmap(64, 64, 96, 96, PixelFormats.Pbgra32);
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+            dc.DrawRectangle((Brush)FindResource("DefaultSkinAtlas"), null, new Rect(0, 0, 64, 64));
+        target.Render(visual); target.Freeze();
+        return target;
     }
 
-    private void BuildPlayer(Model3DGroup model,Brush skin)
+    private void BuildPlayer(Model3DGroup model,BitmapSource skin)
     {
         AddSkinBox(model,skin,0,1.52,0,.82,.82,.82,new[]{(8,8,8,8),(24,8,8,8),(0,8,8,8),(16,8,8,8),(8,0,8,8),(16,0,8,8)});
         AddSkinBox(model,skin,0,.48,0,.82,1.22,.42,new[]{(20,20,8,12),(32,20,8,12),(16,20,4,12),(28,20,4,12),(20,16,8,4),(28,16,8,4)});
@@ -222,7 +232,7 @@ public partial class MainWindow : Window
         AddSkinBox(model,skin,.21,-.78,0,.4,1.28,.42,new[]{(4,20,4,12),(12,20,4,12),(0,20,4,12),(8,20,4,12),(4,16,4,4),(8,16,4,4)});
     }
 
-    private void AddSkinBox(Model3DGroup model,Brush brush,double cx,double cy,double cz,double w,double h,double d,(int x,int y,int rw,int rh)[] uv)
+    private void AddSkinBox(Model3DGroup model,BitmapSource atlas,double cx,double cy,double cz,double w,double h,double d,(int x,int y,int rw,int rh)[] uv)
     {
         double x=w/2,y=h/2,z=d/2;
         Point3D[][] faces={
@@ -234,14 +244,22 @@ public partial class MainWindow : Window
             new[]{new Point3D(cx-x,cy-y,cz+z),new Point3D(cx+x,cy-y,cz+z),new Point3D(cx+x,cy-y,cz-z),new Point3D(cx-x,cy-y,cz-z)}};
         for(int i=0;i<6;i++)
         {
-            var r=uv[i];var mesh=new MeshGeometry3D();
+            var r=uv[i];
+            if (r.x < 0 || r.y < 0 || r.rw <= 0 || r.rh <= 0 ||
+                r.x + r.rw > atlas.PixelWidth || r.y + r.rh > atlas.PixelHeight) continue;
+            var crop = new CroppedBitmap(atlas, new Int32Rect(r.x, r.y, r.rw, r.rh));
+            crop.Freeze();
+            var mesh=new MeshGeometry3D();
             foreach(var p in faces[i])mesh.Positions.Add(p);
-            mesh.TextureCoordinates.Add(new Point(r.x/64.0,r.y/64.0));
-            mesh.TextureCoordinates.Add(new Point((r.x+r.rw)/64.0,r.y/64.0));
-            mesh.TextureCoordinates.Add(new Point((r.x+r.rw)/64.0,(r.y+r.rh)/64.0));
-            mesh.TextureCoordinates.Add(new Point(r.x/64.0,(r.y+r.rh)/64.0));
+            mesh.TextureCoordinates.Add(new Point(0,0));
+            mesh.TextureCoordinates.Add(new Point(1,0));
+            mesh.TextureCoordinates.Add(new Point(1,1));
+            mesh.TextureCoordinates.Add(new Point(0,1));
             mesh.TriangleIndices.Add(0);mesh.TriangleIndices.Add(1);mesh.TriangleIndices.Add(2);mesh.TriangleIndices.Add(0);mesh.TriangleIndices.Add(2);mesh.TriangleIndices.Add(3);
-            var material=new DiffuseMaterial(brush);model.Children.Add(new GeometryModel3D(mesh,material){BackMaterial=material});
+            var faceBrush = new ImageBrush(crop) { Stretch = Stretch.Fill };
+            faceBrush.Freeze();
+            var material=new DiffuseMaterial(faceBrush);
+            model.Children.Add(new GeometryModel3D(mesh,material){BackMaterial=material});
         }
     }
 
@@ -261,7 +279,7 @@ public partial class MainWindow : Window
 
     private void ApplySkin(string path)
     {
-        if(_skinModel==null)return;_skinModel.Children.Clear();BuildPlayer(_skinModel,MakeSkinBrush(path));
+        if(_skinModel==null)return;_skinModel.Children.Clear();BuildPlayer(_skinModel,MakeSkinBitmap(path));
     }
 
     private void ShowVersions()
