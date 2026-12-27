@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
 using Ellipse = System.Windows.Shapes.Ellipse;
+using Polygon = System.Windows.Shapes.Polygon;
 using Microsoft.Win32;
 
 namespace PULTlauncher;
