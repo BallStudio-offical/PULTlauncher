@@ -1,4 +1,5 @@
 name: Build Windows EXE
+
 on:
   workflow_dispatch:
   push:
@@ -8,19 +9,58 @@ on:
       - 'assets/**'
       - '.github/workflows/build-windows.yml'
       - 'README.md'
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Publish self-contained single-file EXE
-        run: dotnet publish src/PULTlauncher/PULTlauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
-      - uses: actions/upload-artifact@v4
+
+      - name: Restore and publish transparent portable build
+        shell: pwsh
+        run: |
+          dotnet restore src/PULTlauncher/PULTlauncher.csproj
+          dotnet list src/PULTlauncher/PULTlauncher.csproj package --vulnerable --include-transitive
+          dotnet publish src/PULTlauncher/PULTlauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:IncludeNativeLibrariesForSelfExtract=false -o publish
+          if (-not (Test-Path 'publish/PULTlauncher.exe')) {
+            throw 'PULTlauncher.exe was not produced.'
+          }
+
+      - name: Create checksums and package information
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash 'publish/PULTlauncher.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  PULTlauncher.exe" | Set-Content 'publish/SHA256SUMS.txt' -Encoding ascii
+          @(
+            'PULTlauncher — portable Windows x64 build'
+            ''
+            'Run PULTlauncher.exe from this folder. Keep the accompanying DLL and runtime files together.'
+            'This build is self-contained and does not require a separate .NET installation.'
+            ''
+            'SHA-256 is recorded in SHA256SUMS.txt.'
+            'The build is not digitally signed. A checksum and build attestation prove file integrity/provenance, not malware-free status.'
+          ) | Set-Content 'publish/README.txt' -Encoding utf8
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
         with:
-          name: PULTlauncher-windows-x64
-          path: publish/PULTlauncher.exe
+          subject-path: publish/PULTlauncher.exe
+
+      - name: Upload portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: PULTlauncher-windows-x64-portable
+          path: publish/**
           if-no-files-found: error
           retention-days: 30
