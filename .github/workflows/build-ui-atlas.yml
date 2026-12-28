@@ -33,6 +33,7 @@ jobs:
             echo "Atlas is already up to date."
           else
             git commit -m "Generate UI texture atlas"
+            git pull --rebase origin main
             git push
           fi
       - name: Upload atlas artifact
