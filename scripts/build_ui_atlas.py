@@ -9,7 +9,7 @@ SOURCE = ROOT / "assets" / "ui-atlas-source.png"
 OUT = ROOT / "assets" / "ui-atlas.png"
 MANIFEST = ROOT / "assets" / "ui-atlas.json"
 
-# Normalized rectangles (left, top, right, bottom). The center character is excluded.
+# Normalized rectangles (source-reference crop map) (left, top, right, bottom). The center character is excluded.
 REGIONS = [
     ("store_card", .009, .060, .131, .190),
     ("skin_card", .009, .202, .131, .333),
