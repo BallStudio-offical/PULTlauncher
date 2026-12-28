@@ -1,0 +1,99 @@
+{
+  "source": "ui-atlas-source.png",
+  "atlas": "ui-atlas.png",
+  "source_size": {
+    "width": 1586,
+    "height": 992
+  },
+  "atlas_size": {
+    "width": 3828,
+    "height": 536
+  },
+  "character_excluded": true,
+  "regions": {
+    "store_card": {
+      "x": 12,
+      "y": 12,
+      "width": 194,
+      "height": 128
+    },
+    "skin_card": {
+      "x": 966,
+      "y": 12,
+      "width": 194,
+      "height": 130
+    },
+    "friends_card": {
+      "x": 1920,
+      "y": 12,
+      "width": 195,
+      "height": 136
+    },
+    "online_friends": {
+      "x": 2874,
+      "y": 12,
+      "width": 176,
+      "height": 70
+    },
+    "account_profile": {
+      "x": 12,
+      "y": 160,
+      "width": 231,
+      "height": 70
+    },
+    "sound_button": {
+      "x": 966,
+      "y": 160,
+      "width": 69,
+      "height": 70
+    },
+    "mute_button": {
+      "x": 1920,
+      "y": 160,
+      "width": 71,
+      "height": 70
+    },
+    "chat_button": {
+      "x": 2874,
+      "y": 160,
+      "width": 73,
+      "height": 70
+    },
+    "currency_button": {
+      "x": 12,
+      "y": 242,
+      "width": 75,
+      "height": 70
+    },
+    "settings_button": {
+      "x": 966,
+      "y": 242,
+      "width": 77,
+      "height": 70
+    },
+    "promo_card": {
+      "x": 1920,
+      "y": 242,
+      "width": 385,
+      "height": 132
+    },
+    "bottom_game_panel": {
+      "x": 2874,
+      "y": 242,
+      "width": 942,
+      "height": 139
+    },
+    "game_icon": {
+      "x": 12,
+      "y": 393,
+      "width": 151,
+      "height": 104
+    },
+    "play_button": {
+      "x": 966,
+      "y": 393,
+      "width": 318,
+      "height": 131
+    }
+  }
+}
