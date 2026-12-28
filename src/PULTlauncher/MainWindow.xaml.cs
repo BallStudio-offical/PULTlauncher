@@ -225,13 +225,14 @@ public partial class MainWindow : Window
         var canvas = new Canvas { Width = 150, Height = 88, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         void Pixel(double x, double y, double w, double h, Color color)
         {
-            canvas.Children.Add(new System.Windows.Shapes.Rectangle
+            var rect = new System.Windows.Shapes.Rectangle
             {
                 Width = w, Height = h, Fill = new SolidColorBrush(color),
                 Stroke = new SolidColorBrush(Color.FromArgb(90, 15, 12, 27)), StrokeThickness = .6,
                 RadiusX = 0, RadiusY = 0
-            });
-            Canvas.SetLeft(canvas.Children[^1], x); Canvas.SetTop(canvas.Children[^1], y);
+            };
+            canvas.Children.Add(rect);
+            Canvas.SetLeft(rect, x); Canvas.SetTop(rect, y);
         }
         void Person(double x, double y, Color hair, Color shirt, Color pants, bool cap, bool second)
         {
