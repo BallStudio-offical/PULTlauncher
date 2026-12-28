@@ -261,7 +261,8 @@ public partial class MainWindow : Window
     private Viewport3D CreateSkinViewport()
     {
         var view = new Viewport3D();
-        view.Camera = new PerspectiveCamera(new Point3D(0,0.3,7.2),new Vector3D(0,-0.05,-7.2),new Vector3D(0,1,0),38);
+        view.Camera = new PerspectiveCamera(new Point3D(0,0.25,6.1),new Vector3D(0,-0.04,-6.1),new Vector3D(0,1,0),34);
+        RenderOptions.SetBitmapScalingMode(view, BitmapScalingMode.NearestNeighbor);
         var scene = new Model3DGroup();
         scene.Children.Add(new AmbientLight(Color.FromRgb(145,140,165)));
         scene.Children.Add(new DirectionalLight(Colors.White,new Vector3D(-1,-2,-3)));
@@ -301,12 +302,22 @@ public partial class MainWindow : Window
 
     private void BuildPlayer(Model3DGroup model,BitmapSource skin)
     {
+        // Base layer: each cuboid samples its own correct Minecraft 64x64 atlas region.
         AddSkinBox(model,skin,0,1.52,0,.82,.82,.82,new[]{(8,8,8,8),(24,8,8,8),(0,8,8,8),(16,8,8,8),(8,0,8,8),(16,0,8,8)});
         AddSkinBox(model,skin,0,.48,0,.82,1.22,.42,new[]{(20,20,8,12),(32,20,8,12),(16,20,4,12),(28,20,4,12),(20,16,8,4),(28,16,8,4)});
+        // Classic right and left arms use different atlas regions.
         AddSkinBox(model,skin,-.62,.48,0,.4,1.22,.42,new[]{(44,20,4,12),(52,20,4,12),(40,20,4,12),(48,20,4,12),(44,16,4,4),(48,16,4,4)});
-        AddSkinBox(model,skin,.62,.48,0,.4,1.22,.42,new[]{(44,20,4,12),(52,20,4,12),(40,20,4,12),(48,20,4,12),(44,16,4,4),(48,16,4,4)});
+        AddSkinBox(model,skin,.62,.48,0,.4,1.22,.42,new[]{(36,52,4,12),(44,52,4,12),(32,52,4,12),(40,52,4,12),(36,48,4,4),(40,48,4,4)});
         AddSkinBox(model,skin,-.21,-.78,0,.4,1.28,.42,new[]{(4,20,4,12),(12,20,4,12),(0,20,4,12),(8,20,4,12),(4,16,4,4),(8,16,4,4)});
-        AddSkinBox(model,skin,.21,-.78,0,.4,1.28,.42,new[]{(4,20,4,12),(12,20,4,12),(0,20,4,12),(8,20,4,12),(4,16,4,4),(8,16,4,4)});
+        AddSkinBox(model,skin,.21,-.78,0,.4,1.28,.42,new[]{(20,52,4,12),(28,52,4,12),(16,52,4,12),(24,52,4,12),(20,48,4,4),(24,48,4,4)});
+
+        // Outer/second skin layer. Slightly enlarged cuboids preserve transparent jacket, sleeves, trousers and hat.
+        AddSkinBox(model,skin,0,1.52,0,.88,.88,.88,new[]{(40,8,8,8),(56,8,8,8),(32,8,8,8),(48,8,8,8),(40,0,8,8),(48,0,8,8)});
+        AddSkinBox(model,skin,0,.48,0,.88,1.28,.48,new[]{(20,36,8,12),(32,36,8,12),(16,36,4,12),(28,36,4,12),(20,32,8,4),(28,32,8,4)});
+        AddSkinBox(model,skin,-.62,.48,0,.46,1.28,.48,new[]{(44,36,4,12),(52,36,4,12),(40,36,4,12),(48,36,4,12),(44,32,4,4),(48,32,4,4)});
+        AddSkinBox(model,skin,.62,.48,0,.46,1.28,.48,new[]{(36,52,4,12),(44,52,4,12),(32,52,4,12),(40,52,4,12),(36,48,4,4),(40,48,4,4)});
+        AddSkinBox(model,skin,-.21,-.78,0,.46,1.34,.48,new[]{(4,36,4,12),(12,36,4,12),(0,36,4,12),(8,36,4,12),(4,32,4,4),(8,32,4,4)});
+        AddSkinBox(model,skin,.21,-.78,0,.46,1.34,.48,new[]{(20,52,4,12),(28,52,4,12),(16,52,4,12),(24,52,4,12),(20,48,4,4),(24,48,4,4)});
     }
 
     private void AddSkinBox(Model3DGroup model,BitmapSource atlas,double cx,double cy,double cz,double w,double h,double d,(int x,int y,int rw,int rh)[] uv)
@@ -334,6 +345,7 @@ public partial class MainWindow : Window
             mesh.TextureCoordinates.Add(new Point(0,1));
             mesh.TriangleIndices.Add(0);mesh.TriangleIndices.Add(1);mesh.TriangleIndices.Add(2);mesh.TriangleIndices.Add(0);mesh.TriangleIndices.Add(2);mesh.TriangleIndices.Add(3);
             var faceBrush = new ImageBrush(crop) { Stretch = Stretch.Fill };
+            RenderOptions.SetBitmapScalingMode(faceBrush, BitmapScalingMode.NearestNeighbor);
             faceBrush.Freeze();
             var material=new DiffuseMaterial(faceBrush);
             model.Children.Add(new GeometryModel3D(mesh,material){BackMaterial=material});
