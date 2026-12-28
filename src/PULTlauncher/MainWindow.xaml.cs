@@ -221,18 +221,53 @@ public partial class MainWindow : Window
 
     private UIElement CreateTileCharacter(int kind)
     {
-        var grid = new Grid { Width = 110, Height = 76, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        var colors = kind == 0 ? new[] { Color.FromRgb(126,75,43), Color.FromRgb(42,105,143), Color.FromRgb(224,175,125) } :
-                     kind == 1 ? new[] { Color.FromRgb(31,50,91), Color.FromRgb(36,116,169), Color.FromRgb(220,177,139) } :
-                                 new[] { Color.FromRgb(70,49,35), Color.FromRgb(44,88,64), Color.FromRgb(231,184,145) };
-        var figure = new Grid { Width = 54, Height = 72, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
-        var head = new Border { Width = 31, Height = 31, Background = new SolidColorBrush(colors[2]), BorderBrush = new SolidColorBrush(Color.FromRgb(39,29,31)), BorderThickness = new Thickness(2), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center };
-        var hair = new Border { Height = 9, Background = new SolidColorBrush(colors[0]), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0,0,0,0) };
-        var body = new Border { Width = 39, Height = 31, Background = new SolidColorBrush(colors[1]), BorderBrush = new SolidColorBrush(Color.FromRgb(39,29,31)), BorderThickness = new Thickness(2), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,23,0,0) };
-        var legs = new Border { Width = 35, Height = 17, Background = new SolidColorBrush(Color.FromRgb(35,34,48)), VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center };
-        figure.Children.Add(legs); figure.Children.Add(body); figure.Children.Add(head); figure.Children.Add(hair);
-        grid.Children.Add(figure);
-        return grid;
+        // Original pixel-art thumbnails, drawn at native WPF resolution (not enlarged screenshot crops).
+        var canvas = new Canvas { Width = 150, Height = 88, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        void Pixel(double x, double y, double w, double h, Color color)
+        {
+            canvas.Children.Add(new System.Windows.Shapes.Rectangle
+            {
+                Width = w, Height = h, Fill = new SolidColorBrush(color),
+                Stroke = new SolidColorBrush(Color.FromArgb(90, 15, 12, 27)), StrokeThickness = .6,
+                RadiusX = 0, RadiusY = 0
+            });
+            Canvas.SetLeft(canvas.Children[^1], x); Canvas.SetTop(canvas.Children[^1], y);
+        }
+        void Person(double x, double y, Color hair, Color shirt, Color pants, bool cap, bool second)
+        {
+            Pixel(x+8,y,27,25,Color.FromRgb(222,166,126));
+            Pixel(x+6,y-3,31,9,hair);
+            Pixel(x+6,y+5,7,9,hair); Pixel(x+30,y+5,7,8,hair);
+            Pixel(x+13,y+10,5,5,Colors.White); Pixel(x+25,y+10,5,5,Colors.White);
+            Pixel(x+15,y+11,2,4,Color.FromRgb(30,35,43)); Pixel(x+27,y+11,2,4,Color.FromRgb(30,35,43));
+            Pixel(x+14,y+20,15,3,Color.FromRgb(116,65,58));
+            Pixel(x+4,y+27,35,27,shirt); Pixel(x+1,y+29,7,23,shirt); Pixel(x+35,y+29,7,23,shirt);
+            Pixel(x+7,y+54,13,24,pants); Pixel(x+24,y+54,13,24,pants);
+            Pixel(x+5,y+76,17,5,Color.FromRgb(28,27,34)); Pixel(x+22,y+76,17,5,Color.FromRgb(28,27,34));
+            if(cap){Pixel(x+3,y-8,37,7,Color.FromRgb(224,190,88));Pixel(x+10,y-13,24,7,Color.FromRgb(239,205,111));}
+            if(second){Pixel(x+17,y+34,8,7,Color.FromRgb(238,238,238));Pixel(x+20,y+34,3,18,Color.FromRgb(238,238,238));}
+        }
+        if(kind==0)
+        {
+            // Store: explorer with goggles and leather jacket.
+            Person(54,13,Color.FromRgb(91,53,31),Color.FromRgb(47,93,67),Color.FromRgb(54,51,48),false,false);
+            Pixel(59,10,12,7,Color.FromRgb(67,112,137)); Pixel(61,11,8,4,Color.FromRgb(190,218,224));
+            Pixel(69,13,7,4,Color.FromRgb(67,112,137));
+        }
+        else if(kind==1)
+        {
+            // Skin card: blue-haired character.
+            Person(54,13,Color.FromRgb(33,53,105),Color.FromRgb(225,225,222),Color.FromRgb(38,42,58),false,false);
+            Pixel(61,10,25,5,Color.FromRgb(32,48,92)); Pixel(57,18,5,12,Color.FromRgb(32,48,92));
+        }
+        else
+        {
+            // Friends: two distinct pixel characters.
+            Person(28,20,Color.FromRgb(205,174,103),Color.FromRgb(47,61,83),Color.FromRgb(38,39,50),true,false);
+            Person(78,17,Color.FromRgb(117,57,32),Color.FromRgb(49,58,77),Color.FromRgb(33,34,43),false,true);
+            Pixel(111,13,7,17,Color.FromRgb(222,43,43)); Pixel(114,8,4,7,Color.FromRgb(255,215,100));
+        }
+        return canvas;
     }
 
     private UIElement CreateMiniBlockScene()
