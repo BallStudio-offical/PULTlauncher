@@ -2,7 +2,7 @@
 """Extract UI-only regions from the supplied PULTlauncher reference and pack them."""
 from pathlib import Path
 from PIL import Image
-import json
+import json  # atlas manifest serialization
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "assets" / "ui-atlas-source.png"
