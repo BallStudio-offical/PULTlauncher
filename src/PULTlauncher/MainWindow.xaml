@@ -13,7 +13,7 @@
      </Border>
      <TextBlock Text="PULT LAUNCHER" FontSize="16" FontWeight="ExtraBold" Foreground="#F5F5F5" VerticalAlignment="Center"/>
     </StackPanel>
-    <Button Content="⚙" Width="48" Height="38" HorizontalAlignment="Right" Margin="0,0,16,0"
+    <Button x:Name="TopSettingsButton" Content="⚙" Width="48" Height="38" HorizontalAlignment="Right" Margin="0,0,16,0"
       Background="#242428" Foreground="White" BorderBrush="#39393F" Click="Settings_Click"/>
    </Grid>
   </Border>
