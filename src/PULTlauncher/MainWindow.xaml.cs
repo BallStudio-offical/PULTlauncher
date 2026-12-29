@@ -25,10 +25,13 @@ public partial class MainWindow : Window
     private AxisAngleRotation3D? _skinRotation;
     private bool _rotating;
     private Point _lastDrag;
+    private BitmapSource? _uiAtlas;
 
     public MainWindow()
     {
         InitializeComponent();
+        _uiAtlas = LoadUiAtlas();
+        if (_uiAtlas != null) TopSettingsButton.Content = AtlasImage(new Int32Rect(772, 455, 68, 70), 28, 28);
         _settingsPath = Path.Combine(_dataDir, "settings.json");
         LoadSettings();
         ShowHome();
@@ -186,7 +189,7 @@ public partial class MainWindow : Window
         Grid.SetColumn(mode, 1);
         bottomHost.Children.Add(mode);
 
-        var play = new Button { Content = "▶  Играть", Background = new LinearGradientBrush(Color.FromRgb(174,123,255),Color.FromRgb(135,80,229),45), Foreground = new SolidColorBrush(Color.FromRgb(26,15,54)), BorderBrush = new SolidColorBrush(Color.FromRgb(77,43,139)), BorderThickness = new Thickness(5), FontSize = 28, FontWeight = FontWeights.Black, Margin = new Thickness(5,0,0,0) };
+        var play = new Button { Content = _uiAtlas != null ? AtlasImage(new Int32Rect(28, 394, 677, 196), 320, 128) : new TextBlock { Text = "▶  Играть", FontSize = 28, FontWeight = FontWeights.Black, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), Margin = new Thickness(5,0,0,0), HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
         play.Click += (_,_) => MessageBox.Show("Установка и запуск Minecraft будут добавлены отдельным этапом. Для официального запуска потребуется вход Microsoft.", "PULT Launcher");
         Grid.SetColumn(play, 2);
         bottomHost.Children.Add(play);
@@ -195,6 +198,32 @@ public partial class MainWindow : Window
 
         PageFrame.Content = new Page { Content = root };
         if (File.Exists(_skinPath)) ApplySkin(_skinPath);
+    }
+
+    private BitmapSource? LoadUiAtlas()
+    {
+        try
+        {
+            var uri = new Uri("pack://application:,,,/assets/pult-ui-atlas.png", UriKind.Absolute);
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.UriSource = uri;
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            return bitmap;
+        }
+        catch { return null; }
+    }
+
+    private Image AtlasImage(Int32Rect crop, double width, double height)
+    {
+        if (_uiAtlas == null) return new Image { Width = width, Height = height };
+        var bitmap = new CroppedBitmap(_uiAtlas, crop);
+        bitmap.Freeze();
+        var image = new Image { Source = bitmap, Width = width, Height = height, Stretch = Stretch.Fill };
+        RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+        return image;
     }
 
     private string ifSelectedVersion() => string.IsNullOrWhiteSpace(_selectedVersion) ? "последняя версия" : _selectedVersion;
