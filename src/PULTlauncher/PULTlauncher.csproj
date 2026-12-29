@@ -12,6 +12,6 @@
   <ItemGroup>
     <Resource Include="..\..\assets\lobby-purple.webp" Link="assets\lobby-purple.webp" />
     <Resource Include="..\..\assets\PurpleTextures.xaml" Link="assets\PurpleTextures.xaml" />
-      <Resource Include="..\\..\\assets\\pult-ui-atlas.png" Link="assets\\pult-ui-atlas.png" />
+    <Resource Include="..\\..\\assets\\pult-ui-atlas.png" Link="assets\\pult-ui-atlas.png" Condition="Exists('..\\..\\assets\\pult-ui-atlas.png')" />
   </ItemGroup>
 </Project>
